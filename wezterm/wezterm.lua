@@ -285,11 +285,11 @@ else
     top = 5,
     bottom = 15,
   }
-  if Desktop then
-    if Desktop:find('hyprland') ~= nil then
-      config.enable_wayland  = false
-    end
-  end
+  -- if Desktop then
+  --   if Desktop:find('hyprland') ~= nil then
+  --     config.enable_wayland  = false
+  --   end
+  -- end
 
   os_info = read_file("/etc/os-release")
   if os_info then

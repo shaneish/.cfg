@@ -64,7 +64,7 @@ hl.config({
         border_size      = 4,
         col = {
             active_border   = "rgb(ffc300)",
-            inactive_border = "rgba(595959aa)",
+            inactive_border = "rgb(000000)",
         },
         resize_on_border = false,
         allow_tearing    = false,
@@ -253,7 +253,7 @@ hl.bind(alt .. " + SHIFT + 3", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tee ~/Pic
 hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
 
 -- browsers: fake fullscreen by default (app thinks fullscreen, stays tiled)
-hl.window_rule({ match = { class = "^brave(-browser)?$" }, fullscreen_state = "0 2" })
+hl.window_rule({ match = { class = "^brave(-browser)?$" }, fullscreen_state = "0 1" })
 
 hl.window_rule({ match = { class = "^org\\.pulseaudio\\.pavucontrol$" }, float = true })
 
