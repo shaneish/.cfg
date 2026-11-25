@@ -30,21 +30,54 @@ map('n', '<leader>tt', '<cmd>Telescope current_buffer_fuzzy_find<cr>')
 map('n', '<leader>gm', '<cmd>MergetoolToggle<CR>')
 
 -- tree climber
-local tc_opts = "{highlight = true, timeout = 250, skip_comments = true}"
-local function tc(fn) return ":lua require('tree-climber')." .. fn .. "(" .. tc_opts .. ")<CR>" end
+local horizontal_types = { "identifier", "string_content", "boolean_operator", "comparison_operator", "aliased_import", "none", "list", "dictionary", "tuple", "set" }
+local tc_valid_types = {
+    lua = { 'if_statement', 'for_statement', 'while_statement', 'function_declaration', 'variable_declaration' },
+    python = { 'if_statement', 'for_statement', 'while_statement', 'function_definition', 'class_definition', 'expression_statement', 'import_from_statement', 'import_statement', 'assignment_statement', 'try_statement', 'with_statement', 'raise_statement', 'return_statement', 'except_clause', 'assert_statement', 'except_clause', 'else_clause', 'pair' },
+}
+local function tc_opts_for_filetype(ft)
+    local opts = {
+        highlight = true,
+        timeout = 250,
+        skip_comments = true,
+    }
+    if tc_valid_types[ft] then
+        opts.valid_types = tc_valid_types[ft]
+    end
+    return vim.inspect(opts, { newline = ' ', indent = '' })
+end
+local function tc_opts_for_filetype_lateral(ft)
+    general_types = tc_valid_types[ft] or {}
+    for k, v in ipairs(horizontal_types) do
+        table.insert(general_types, v)
+    end
+    local opts = {
+        highlight = true,
+        timeout = 250,
+        skip_comments = true,
+        valid_types = general_types
+    }
+    return vim.inspect(opts, { newline = ' ', indent = '' })
+end
+local function tc(fn, opts) return ":lua require('tree-climber')." .. fn .. "(" .. opts .. ")<CR>" end
 local select_node = ":lua require('tree-climber').select_node()<CR>"
 vim.api.nvim_create_autocmd({ 'VimEnter', 'BufEnter', 'WinEnter' }, {
     group = vim.api.nvim_create_augroup('TreeClimber', { clear = true }),
     callback = function()
         local o = { silent = true }
-        map('n', 'H', tc('goto_parent') .. 'zz', o)
-        map('n', 'L', tc('goto_child') .. 'zz', o)
-        map('n', 'K', tc('goto_prev') .. 'zz', o)
-        map('n', 'J', tc('goto_next') .. 'zz', o)
-        map('x', 'H', tc('goto_parent') .. 'zzv' .. select_node, o)
-        map('x', 'L', tc('goto_child') .. 'zzv' .. select_node, o)
-        map('x', 'J', tc('goto_next') .. 'zzv' .. select_node, o)
-        map('x', 'K', tc('goto_prev') .. 'zzv' .. select_node, o)
+        local tc_opts = tc_opts_for_filetype(vim.bo.filetype)
+        local tc_opts_lateral = tc_opts_for_filetype_lateral(vim.bo.filetype)
+        map('n', 'H', tc('goto_parent', tc_opts) .. 'zz', o)
+        map('n', 'L', tc('goto_child', tc_opts) .. 'zz', o)
+        map('n', 'K', tc('goto_prev', tc_opts) .. 'zz', o)
+        map('n', 'J', tc('goto_next', tc_opts) .. 'zz', o)
+        map('n', '<C-l>', tc('goto_next_raw', tc_opts_lateral) .. 'zz', o)
+        map('n', '<C-h>', tc('goto_prev_raw', tc_opts_lateral) .. 'zz', o)
+        map('n', 'J', tc('goto_next', tc_opts) .. 'zz', o)
+        map('x', 'H', tc('goto_parent', tc_opts) .. 'zzv' .. select_node, o)
+        map('x', 'L', tc('goto_child', tc_opts) .. 'zzv' .. select_node, o)
+        map('x', 'J', tc('goto_next', tc_opts) .. 'zzv' .. select_node, o)
+        map('x', 'K', tc('goto_prev', tc_opts) .. 'zzv' .. select_node, o)
         map('n', '<C-s><C-j>', ":lua require('tree-climber').swap_next()<CR>zz", o)
         map('n', '<C-s><C-k>', ":lua require('tree-climber').swap_prev()<CR>zz", o)
         map('n', '<leader>v', 'v' .. select_node, o)
