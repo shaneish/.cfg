@@ -89,8 +89,8 @@ require('eyeliner').setup({
   highlight_on_key = true, -- this must be set to true for dimming to work!
   dim = true
 })
-vim.api.nvim_set_hl(0, 'EyelinerPrimary', { italic = true, bold = true })
-vim.api.nvim_set_hl(0, 'EyelinerSecondary', { italic = true, underdouble = true })
+-- vim.api.nvim_set_hl(0, 'EyelinerPrimary', { italic = true, bold = true })
+-- vim.api.nvim_set_hl(0, 'EyelinerSecondary', { italic = true, underdouble = true })
 -- vim.g.clever_f_not_overwrites_standard_mappings = 1
 -- vim.keymap.set(
 --   {"n", "x", "o"},
@@ -165,19 +165,23 @@ require("smartcolumn").setup({
 
 -- %% diagnostics
 local severity = vim.diagnostic.severity
-local diagnostics_active = true
+local diagnostics_active = 2
 
 vim.diagnostic.config({
-    underline = false,
-    virtual_text = {
-        prefix = '●', -- Could be '●', '▎', 'x'
+    -- underline = false,
+    -- virtual_text = {
+    --     prefix = '!',
+    -- },
+    virtual_text = false,
+    virtual_lines = {
+        current_line = true,
     },
     signs = {
         text = {
-            [severity.ERROR] = "✘",
-            [severity.WARN] = "",
+            [severity.ERROR] = "X",
+            [severity.WARN] = "!",
             [severity.HINT] = "•",
-            [severity.INFO] = "",
+            [severity.INFO] = "•",
         },
         numhl = {
             [severity.ERROR] = "DiagnosticSignError",
@@ -188,25 +192,35 @@ vim.diagnostic.config({
     },
 })
 
-local function toggle_diagnostics()
-  diagnostics_active = not diagnostics_active
-  if diagnostics_active then
+local function cycle_diagnostics()
+  diagnostics_active = (diagnostics_active + 1) % 3
+  if diagnostics_active == 1 then
+    vim.diagnostic.config({
+        virtual_lines = true,
+      })
+    vim.diagnostic.show()
+  elseif diagnostics_active == 2 then
+    vim.diagnostic.config({
+        virtual_lines = {
+            current_line = true,
+        },
+      })
     vim.diagnostic.show()
   else
     vim.diagnostic.hide()
   end
 end
 
-vim.keymap.set('n', '<C-e><C-h>', vim.diagnostic.open_float, { silent = true })
-vim.keymap.set('n', '<C-e><C-k>', function() vim.diagnostic.jump({ count = -1 }) end, { silent = true })
-vim.keymap.set('n', '<C-e><C-j>', function() vim.diagnostic.jump({ count = 1 }) end, { silent = true })
-vim.keymap.set('n', '<C-e><C-l>', vim.diagnostic.setloclist, { silent = true })
-vim.keymap.set('n', '<C-e><C-t>', function()
-    toggle_diagnostics()
+vim.keymap.set('n', '<leader>eh', vim.diagnostic.open_float, { silent = true })
+vim.keymap.set('n', '<leader>ek', function() vim.diagnostic.jump({ count = -1 }) end, { silent = true })
+vim.keymap.set('n', '<leader>ej', function() vim.diagnostic.jump({ count = 1 }) end, { silent = true })
+vim.keymap.set('n', '<leader>el', vim.diagnostic.setloclist, { silent = true })
+vim.keymap.set('n', '<leader>et', function()
+    cycle_diagnostics()
 end)
 
 -- %% lsp
-local servers = { "lua_ls", "vimls", "rust_analyzer", "zls", "pyright", "gopls", "ruff", "terraformls", "tflint", "sqlls", "tinymist", "bashls" }
+local servers = { "lua_ls", "vimls", "rust_analyzer", "zls", "basedpyright", "gopls", "ruff", "terraformls", "tflint", "sqlls", "tinymist", "bashls" }
 local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
 vim.lsp.config('*', { capabilities = capabilities })
 
@@ -228,13 +242,18 @@ vim.api.nvim_create_autocmd('LspAttach', {
         nmap('<leader>gfa', vim.lsp.buf.add_workspace_folder)
         nmap('<leader>gfr', vim.lsp.buf.remove_workspace_folder)
         nmap('<leader>gfl', function() print(vim.inspect(vim.lsp.buf.list_workspace_folders())) end)
-        nmap('<leader>gt', vim.lsp.buf.type_definition)
+        nmap('<leader>gT', vim.lsp.buf.type_definition)
         nmap('<leader>gR', vim.lsp.buf.rename)
         nmap('<leader>gc', vim.lsp.buf.code_action)
         nmap('<leader>gr', vim.lsp.buf.references)
         nmap('<leader><leader>f', function() vim.lsp.buf.format() end)
+        nmap('<leader>gS', vim.lsp.buf.signature_help)
+        nmap('<leader>gt' , function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end)
         if client and client.server_capabilities.documentSymbolProvider then
             navbuddy.attach(client, bufnr)
+        end
+        if client and client.supports_method("textDocument/inlayHint") then
+          vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
         end
     end,
 })

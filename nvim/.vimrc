@@ -234,8 +234,8 @@ augroup errytime
     autocmd VimEnter,BufEnter,WinEnter *.md setlocal conceallevel=0
     autocmd VimEnter,BufEnter,WinEnter *.json setlocal conceallevel=0
     autocmd VimEnter,BufEnter,WinEnter *.yaml setlocal conceallevel=0
-    autocmd VimEnter,BufEnter,WinEnter * silent nnoremap <expr> <C-b> LorCorB("prev") . "<CR>"
-    autocmd VimEnter,BufEnter,WinEnter * silent nnoremap <expr> <C-n> LorCorB("next") . "<CR>"
+    autocmd VimEnter,BufEnter,WinEnter * silent nnoremap <expr> <C-b> LorCorB("prev") . "<CR>zz"
+    autocmd VimEnter,BufEnter,WinEnter * silent nnoremap <expr> <C-n> LorCorB("next") . "<CR>zz"
     autocmd VimEnter,BufEnter * silent let b:curr_repo = CurrentGitRepo()
     autocmd VimEnter,BufEnter * silent let b:curr_branch = CurrentGitBranch()
     autocmd VimEnter,BufEnter * silent let b:curr_path = Fishified()
