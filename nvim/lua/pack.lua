@@ -14,6 +14,7 @@ vim.api.nvim_create_autocmd('PackChanged', {
 
 -- %% plugins
 local gh = function(path) return 'https://github.com/' .. path end
+local cb = function(path) return 'https://codeberg.org/' .. path end
 
 vim.pack.add({
     gh('SmiteshP/nvim-navic'),
@@ -30,7 +31,7 @@ vim.pack.add({
     gh('MunifTanjim/nui.nvim'),
     gh('wellle/context.vim'),
     gh('rlane/pounce.nvim'), -- movement
-    'https://codeberg.org/andyg/leap.nvim', -- movement (moved off GitHub)
+    cb('andyg/leap.nvim'), -- movement
     gh('ellisonleao/glow.nvim'), -- markdown preview - deprecate in favor of mdcat
     gh('mason-org/mason.nvim'),
     gh('mason-org/mason-lspconfig.nvim'),
@@ -47,8 +48,10 @@ vim.pack.add({
     gh('jinh0/eyeliner.nvim'),
     gh('CopilotC-Nvim/CopilotChat.nvim'),
     gh('kaarmu/typst.vim'),
+    gh('Julian/lean.nvim'), -- lean LSP (lake serve) + infoview
     gh('nathanaelkane/vim-indent-guides'),
     gh('samoshkin/vim-mergetool'),
+    gh('bravoecho/brook.nvim'),
     { src = gh('nvim-mini/mini.files'), version = 'stable' },
     -- gh('chrisgrieser/nvim-origami'),
 }, { confirm = false })

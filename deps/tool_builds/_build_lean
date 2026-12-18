@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# get location of saved lean build script
+export _build_lean__SCRIPT_DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+export lean_install__SCRIPT_DIR="$_build_lean__SCRIPT_DIR/build_scripts/lean.sh"
+
+# -- install elan -- #
+# install from static, local script if available (safer) else rawdog it (risky but fun)...
+if [ -f "$lean_install__SCRIPT_DIR" ]; then
+    sh $lean_install__SCRIPT_DIR
+else
+    https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+fi
+# set the env ish
+source "$HOME/.elan/bin"
+fish -c "fish_add_path $HOME/.elan"
+
+# install lean4 toolchain
+elan default leanprover/lean4:stable
+
+# actually build the needed CLI tools (why it works like this I don't know)
+lean --version
+lake --version

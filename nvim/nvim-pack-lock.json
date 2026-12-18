@@ -8,6 +8,10 @@
       "rev": "337ecfadb8bf005050990bf2f624dc4fc828dabd",
       "src": "https://github.com/romgrk/barbar.nvim"
     },
+    "brook.nvim": {
+      "rev": "e30dcf900d90d3c80be2d63d32e16421a5254896",
+      "src": "https://github.com/bravoecho/brook.nvim"
+    },
     "cmp-buffer": {
       "rev": "b74fab3656eea9de20a9b8116afa3cfc4ec09657",
       "src": "https://github.com/hrsh7th/cmp-buffer"
@@ -43,6 +47,10 @@
     "glow.nvim": {
       "rev": "5d5954b2f22e109d4a6eba8b2618c5b96e4ee7a2",
       "src": "https://github.com/ellisonleao/glow.nvim"
+    },
+    "lean.nvim": {
+      "rev": "5f759412341a370ac7a9e3308fb99d597f2970b3",
+      "src": "https://github.com/Julian/lean.nvim"
     },
     "leap.nvim": {
       "rev": "277e04fad21e3af05a55cc414757b09a704f2a92",

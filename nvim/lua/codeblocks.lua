@@ -8,6 +8,8 @@ vim.g.code_block_type_annotation_priority = {
     vim.g.default_code_block_suffix,
     vim.g.code_block_databricks_notebook_identifier,
 }
+vim.b.slime_cell_delimiter = "# %%"
+vim.b.slime_cell_delimeter = "# %%"
 
 function M.infer_suffix()
     if vim.tbl_contains(vim.g.code_block_alt_file_types, vim.bo.filetype) then
@@ -29,14 +31,16 @@ function M.code_block()
         local c = vim.bo.commentstring:gsub("%%s", ""):gsub("%s+", "")
         vim.g.code_block_comment = c
     end
-    vim.g.code_block_current = vim.g.code_block_comment .. ' ' .. vim.g.code_block_suffix
-    vim.g.slime_cell_delimiter = vim.g.code_block_current
-    return vim.g.code_block_current
+    vim.b.code_block_current = vim.g.code_block_comment .. ' ' .. vim.g.code_block_suffix
+    vim.b.slime_cell_delimiter = vim.b.code_block_current
+    vim.b.slime_cell_delimeter = vim.b.code_block_current
+    return vim.b.code_block_current
 end
 
 local function refresh()
-    vim.g.code_block_current = M.code_block()
-    vim.g.slime_cell_delimiter = M.code_block()
+    vim.b.code_block_current = M.code_block()
+    vim.b.slime_cell_delimiter = M.code_block()
+    vim.b.slime_cell_delimeter = M.code_block()
 end
 
 refresh()
@@ -73,7 +77,7 @@ vim.api.nvim_create_autocmd({ "VimEnter", "BufEnter", "WinEnter" }, {
 vim.api.nvim_create_autocmd({ "VimEnter", "BufEnter", "WinEnter" }, {
     group = group,
     pattern = { "*.txt", "*.md", "*.typ", "*.typst" },
-    command = "set spell",
+    command = "set spell spelllang=en,grc",
 })
 
 return M

@@ -1,17 +1,52 @@
 #!/bin/bash
 
+export PYTHON_VENV_DIR="$HOME/.local/venvs"
+mkdir -p "$PYTHON_VENV_DIR" 2> /dev/null
+
 # install uv (easiest package-manager-independent way to install multiple python versions)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-latest_cpython_v=$(uv python list | rg "^cpython" | head -n 1 | awk '{print $1}')
-latest_cpython_free_v=$(uv python list | rg "^cpython" | rg "\+freethreaded" |  head -n 1 | awk '{print $1}')
-latest_pypy_v=$(uv python list | rg "^pypy" | head -n 1 | awk '{print $1}')
+# setup latest pypy
+latest_python="$(uv python list | rg "^pypy" | head -n 1 | awk '{print $1}')"
+uv python install "$latest_python"
+temp_v="${latest_python#*-}"
+end_v="${temp_v#*.*.}"
+v="${temp_v%."$end_v"}"
+py_v="pypy-$v"
+venv_dir="$PYTHON_VENV_DIR/$py_v"
+uv venv "$venv_dir" --python "$latest_python"
+source "$venv_dir/bin/activate"
+python -m ensurepip --upgrade
 
-python3 -m ensurepip
-python3 -m pip install pipx
+# setup latest freethreaded cpython
+latest_python="$(uv python list | rg "^cpython" | rg "\+freethreaded" |  head -n 1 | awk '{print $1}')"
+uv python install "$latest_python"
+temp_v="${latest_python#*-}"
+end_v="${temp_v#*.*.}"
+v="${temp_v%."$end_v"}"
+py_v="ft-$v"
+venv_dir="$PYTHON_VENV_DIR/$py_v"
+uv venv "$venv_dir" --python "$latest_python"
+source "$venv_dir/bin/activate"
+python -m ensurepip --upgrade
+
+# setup latest cpython
+latest_python="$(uv python list | rg "^cpython" | head -n 1 | awk '{print $1}')"
+uv python install "$latest_python"
+temp_v="${latest_python#*-}"
+end_v="${temp_v#*.*.}"
+py_v="${temp_v%."$end_v"}"
+venv_dir="$PYTHON_VENV_DIR/$py_v"
+uv venv "$venv_dir" --python "$latest_python"
+source "$venv_dir/bin/activate"
+python -m ensurepip --upgrade
+
+# setup used python tools / deps
+python -m pip install pipx
 pipx install ruff
 pipx install dunk
 pipx install jupytext
 pipx install poetry
 pipx install nbpreview
 pipx install git+https://github.com/shaneish/fnkpy.git
+pipx install csv2md

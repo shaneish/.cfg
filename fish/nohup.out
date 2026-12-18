@@ -1,0 +1,12 @@
+
+(pcmanfm:1224541): Gtk-WARNING **: 18:18:37.400: Theme parsing error: <data>:2:27: The style property GtkWidget:focus-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(pcmanfm:1224541): Gtk-WARNING **: 18:18:37.400: Theme parsing error: <data>:3:30: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(pcmanfm:1224541): Gtk-WARNING **: 18:18:39.480: gtk_menu_detach(): menu is not attached
+
+(pcmanfm:1225715): Gtk-WARNING **: 18:18:58.095: Theme parsing error: <data>:2:27: The style property GtkWidget:focus-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(pcmanfm:1225715): Gtk-WARNING **: 18:18:58.095: Theme parsing error: <data>:3:30: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(pcmanfm:1225715): Gtk-WARNING **: 18:18:59.369: gtk_menu_detach(): menu is not attached

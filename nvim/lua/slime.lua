@@ -5,6 +5,9 @@ vim.g.term_choice = "fish"
 vim.g.slime_split = "bottom"
 vim.g.slime_target = "dtach"
 vim.g.repl_split = "bottom"
+vim.g.slime_cell_delimiter = "# %%" -- fallback for buffers without a b: delimiter
+vim.b.slime_cell_delimiter = "# %%"
+vim.b.slime_cell_delimeter = "# %%"
 
 function M.wez_init_cmd(split, cwd, repl)
     split = split or vim.g.slime_split
@@ -36,7 +39,8 @@ function M.wezterm_pane(infer)
     local pane = { socket_path = socket, pane_id = vim.trim(pane_id), cmd = repl_cmd, cwd = cwd }
     table.insert(M.panes, pane)
     use_pane(pane)
-    vim.g.slime_cell_delimiter = codeblocks.code_block()
+    vim.b.slime_cell_delimiter = codeblocks.code_block()
+    vim.b.slime_cell_delimeter = codeblocks.code_block()
     print(socket)
 end
 

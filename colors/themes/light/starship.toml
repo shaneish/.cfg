@@ -1,7 +1,6 @@
 format = " $sudo$username$hostname $character"
-command_timeout = 1000
-
 right_format = """$directory $git_branch $git_status$git_metrics $python $time"""
+command_timeout = 1000
 
 [time]
 disabled = false

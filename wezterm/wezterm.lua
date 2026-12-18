@@ -199,7 +199,7 @@ end)
 -- basic configuration
 config, ColorConf, Darks, Lights = init_config_with_theme("theme")
 config.disable_default_key_bindings = true
-config.enable_kitty_keyboard = false
+config.enable_kitty_keyboard = true
 config.enable_csi_u_key_encoding = true
 config.animation_fps = 30
 config.max_fps = 144
@@ -374,10 +374,14 @@ config.keys = {
   { key = '}', mods = 'CTRL|SHIFT', action = wezterm.action.MoveTabRelative(1) },
   { key = 'L', mods = "CTRL|SHIFT", action = wezterm.action.ActivateTabRelative(1) },
   { key = 'H', mods = "CTRL|SHIFT", action = wezterm.action.ActivateTabRelative(-1) },
-  { key = 'Tab', mods = AltAlt, action = wezterm.action.ActivatePaneDirection('Next') },
-  { key = 'Tab', mods = AltAlt .. "|SHIFT", action = wezterm.action.ActivatePaneDirection('Prev') },
+  { key = 'Tab', mods = AltAlt, action = wezterm.action.ActivateTabRelative(1) },
+  { key = 'Tab', mods = AltAlt .. "|SHIFT", action = wezterm.action.ActivateTabRelative(-1) },
   { key = 'J', mods = "CTRL|SHIFT", action = wezterm.action.ActivatePaneDirection('Next') },
   { key = 'K', mods = "CTRL|SHIFT", action = wezterm.action.ActivatePaneDirection('Prev') },
+  { key = 'L', mods = AltAlt, action = wezterm.action.ActivatePaneDirection('Right') },
+  { key = 'K', mods = AltAlt, action = wezterm.action.ActivatePaneDirection('Up') },
+  { key = 'J', mods = AltAlt, action = wezterm.action.ActivatePaneDirection('Down') },
+  { key = 'H', mods = AltAlt, action = wezterm.action.ActivatePaneDirection('Left') },
   { key = '+', mods = 'CTRL|SHIFT', action = wezterm.action.IncreaseFontSize },
   { key = '_', mods = 'CTRL|SHIFT', action = wezterm.action.DecreaseFontSize },
   { key = 'e', mods = "LEADER", action = wezterm.action{ EmitEvent = "trigger-vim-with-scrollback" } },

@@ -19,40 +19,7 @@ if status is-interactive
     else
         _custom_keybinds # obvious what this is
         fish_vi_key_bindings
-
-        if type -q "starship"
-            starship init fish | source
-        end
-
-        if type -q sk
-            skim_key_bindings
-            alias fz="sk --bind 'ctrl-l:toggle+out,ctrl-h:toggle+in,ctrl-space:toggle'"
-        end
-        if type -q fzf
-            fzf --fish | source
-            alias fz="fzf --bind 'ctrl-l:toggle-out,ctrl-h:toggle-in,ctrl-space:toggle'"
-        end
-        if type -q databricks
-            source $FISH_CONFIG_DIRECTORY/databricks.fish
-        end
-        if type -q git
-            source $FISH_CONFIG_DIRECTORY/git.fish
-        end
-        if type -q "bhop"
-            alias _hp_fz_fixed="bhop __bhop_list__ | fnk filter -f 'f -> \":\" not in f' | fz -m | fnk map -f 'f -> f.split()[-1]' | xargs"
-            alias _hp_fz="bhop __bhop_list__ | rg '\->' | fz -m | awk -F'->' '{print $2}' | xargs"
-            alias hg="cd (_hp_fz_fixed)"
-            alias ho="_hp_fz_fixed $EDITOR"
-        end
-
-        # random stuff not worth putting elsewhere
-        alias ll="eza"
-        alias cls="clear; fish"
-        alias opn="fd '' . | fz -m | xargs $EDITOR"
-        alias vym="source $HOME/.config/nvim/venv/bin/activate.fish; nvim"
-        alias vi="nvim"
-        abbr -a rp rust-parallel
-        abbr -a fs fselect
+        _dependent_configs
 
         # set python venv
         pyv
@@ -69,3 +36,7 @@ end
 if type -q /home/linuxbrew/.linuxbrew/bin/brew
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv fish)"
 end
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/shane/.local/bin" $PATH

@@ -3,7 +3,9 @@ alias gdob="git diff origin/(git branch --show-current)" # get diff between loca
 alias gpob="git push origin (git branch --show-current)" # push current branch to origin
 alias gpub="git pull origin (git branch --show-current)" # pull current branch from origin
 alias gwtrm="git worktree list | fz | awk '{print \$3}' | sd '\[|\]' '' | xargs git worktree remove -f" # remove a worktree with fuzzy finder
+alias gsls="git status --porcelain . | awk '{print $2}' | awk '{sub(/^[^\/]+\//, \"\"); print}'"
 
+abbr -a gsp git status --porcelain .
 abbr -a gl git log
 abbr -a gap git add -p
 abbr -a gau git add -u

@@ -256,6 +256,9 @@ require('mason-lspconfig').setup({
 
 vim.lsp.enable(servers)
 
+-- %% lean (lean.nvim starts the server itself; don't add leanls to `servers`)
+vim.g.lean_config = { mappings = true }
+
 -- %% special lsps
 vim.lsp.config("tinymist", {
   settings = {
@@ -263,6 +266,242 @@ vim.lsp.config("tinymist", {
     exportPdf = "onType",
     semanticTokens = "disable"
   }
+})
+
+-- %% tab / buffer stuff
+vim.g.barbar_auto_setup = false -- disable auto-setup
+require'barbar'.setup {
+  -- WARN: do not copy everything below into your config!
+  --       It is just an example of what configuration options there are.
+  --       The defaults are suitable for most people.
+
+  -- Enable/disable animations
+  animation = false,
+
+  -- Automatically hide the tabline when there are this many buffers left.
+  -- Set to any value >=0 to enable.
+  auto_hide = false,
+
+  -- Enable/disable current/total tabpages indicator (top right corner)
+  tabpages = true,
+
+  -- Enables/disable clickable tabs
+  --  - left-click: go to buffer
+  --  - middle-click: delete buffer
+  clickable = true,
+
+  -- Excludes buffers from the tabline
+  exclude_ft = {},
+  exclude_name = {},
+
+  -- A buffer to this direction will be focused (if it exists) when closing the current buffer.
+  -- Valid options are 'left' (the default), 'previous', and 'right'
+  focus_on_close = 'left',
+
+  -- Hide inactive buffers and file extensions. Other options are `alternate`, `current`, and `visible`.
+  -- hide = {extensions = false, inactive = false},
+
+  -- Disable highlighting alternate buffers
+  highlight_alternate = true,
+
+  -- Disable highlighting file icons in inactive buffers
+  highlight_inactive_file_icons = true,
+  highlight_inactive = true,
+
+  -- Enable highlighting visible buffers
+  highlight_visible = true,
+
+  icons = {
+    -- Configure the base icons on the bufferline.
+    -- Valid options to display the buffer index and -number are `true`, 'superscript' and 'subscript'
+    buffer_index = true,
+    buffer_number = false,
+    button = '',
+    -- Enables / disables diagnostic symbols
+    -- diagnostics = {
+    --   [vim.diagnostic.severity.ERROR] = {enabled = true, icon = 'ﬀ'},
+    --   [vim.diagnostic.severity.WARN] = {enabled = false},
+    --   [vim.diagnostic.severity.INFO] = {enabled = false},
+    --   [vim.diagnostic.severity.HINT] = {enabled = true},
+    -- },
+    -- gitsigns = {
+    --   added = {enabled = true, icon = '+'},
+    --   changed = {enabled = true, icon = '~'},
+    --   deleted = {enabled = true, icon = '-'},
+    -- },
+    filetype = {
+      -- Sets the icon's highlight group.
+      -- If false, will use nvim-web-devicons colors
+      custom_colors = false,
+
+      -- Requires `nvim-web-devicons` if `true`
+      enabled = true,
+    },
+    -- separator = {left = '▎', right = ''},
+
+    -- If true, add an additional separator at the end of the buffer list
+    separator_at_end = true,
+
+    -- Configure the icons on the bufferline when modified or pinned.
+    -- Supports all the base icon options.
+    modified = {button = '●'},
+    pinned = {button = '', filename = true},
+
+    -- Use a preconfigured buffer appearance— can be 'default', 'powerline', or 'slanted'
+    preset = 'slanted',
+
+    -- Configure the icons on the bufferline based on the visibility of a buffer.
+    -- Supports all the base icon options, plus `modified` and `pinned`.
+    alternate = {button = '×', buffer_index = true},
+    current = {buffer_index = true},
+    inactive = {button = '×', buffer_index = true},
+    visible = {buffer_index = true},
+  },
+
+  -- If true, new buffers will be inserted at the start/end of the list.
+  -- Default is to insert after current buffer.
+  insert_at_end = false,
+  insert_at_start = false,
+
+  -- Sets the maximum padding width with which to surround each tab
+  maximum_padding = 1,
+
+  -- Sets the minimum padding width with which to surround each tab
+  minimum_padding = 1,
+
+  -- Sets the maximum buffer name length.
+  maximum_length = 30,
+
+  -- Sets the minimum buffer name length.
+  minimum_length = 0,
+
+  -- If set, the letters for each buffer in buffer-pick mode will be
+  -- assigned based on their name. Otherwise or in case all letters are
+  -- already assigned, the behavior is to assign letters in order of
+  -- usability (see order below)
+  semantic_letters = true,
+
+  -- Set the filetypes which barbar will offset itself for
+  sidebar_filetypes = {
+    -- Use the default values: {event = 'BufWinLeave', text = '', align = 'left'}
+    NvimTree = true,
+    -- Or, specify the text used for the offset:
+    undotree = {
+      text = 'undotree',
+      align = 'center', -- *optionally* specify an alignment (either 'left', 'center', or 'right')
+    },
+    -- Or, specify the event which the sidebar executes when leaving:
+    ['neo-tree'] = {event = 'BufWipeout'},
+    -- Or, specify all three
+    Outline = {event = 'BufWinLeave', text = 'symbols-outline', align = 'right'},
+  },
+
+  -- New buffer letters are assigned in this order. This order is
+  -- optimal for the qwerty keyboard layout but might need adjustment
+  -- for other layouts.
+  letters = 'asdfjkl;ghnmxcvbziowerutyqpASDFJKLGHNMXCVBZIOWERUTYQP',
+
+  -- Sets the name of unnamed buffers. By default format is "[Buffer X]"
+  -- where X is the buffer number. But only a static string is accepted here.
+  no_name_title = nil,
+
+  -- sorting options
+  sort = {
+    -- tells barbar to ignore case differences while sorting buffers
+    ignore_case = true,
+  },
+}
+vim.keymap.set('n', '<C-b><C-g>', '<cmd>BufferPick<CR>', { remap = true })
+vim.keymap.set('n', '<C-b><C-p>', '<cmd>BufferPin<CR>', { remap = true })
+vim.keymap.set('n', '<C-b><C-b>', '<cmd>BufferGotoPinned 1<CR>', { remap = true })
+vim.keymap.set('n', '<C-e><C-u>', '<cmd>BufferRestore<CR>', { remap = true })
+vim.keymap.set('n', '<C-e><C-e>', '<cmd>BufferClose<CR>', { remap = true })
+vim.keymap.set('n', '<C-e><C-o>', '<cmd>BufferCloseAllButCurrent<CR>', { remap = true })
+vim.keymap.set('n', '<C-e><C-p>', '<cmd>BufferCloseAllButCurrentOrPinned<CR>', { remap = true })
+vim.keymap.set('n', '<C-e><C-h>', '<cmd>BufferCloseBuffersLeft<CR>', { remap = true })
+vim.keymap.set('n', '<C-e><C-l>', '<cmd>BufferCloseBuffersRight<CR>', { remap = true })
+vim.keymap.set('n', '<C-b>od', '<cmd>BufferOrderByDirectory<CR>', { remap = true })
+vim.keymap.set('n', '<C-b>on', '<cmd>BufferOrderByName<CR>', { remap = true })
+vim.keymap.set('n', '<C-b>ol', '<cmd>BufferOrderByLanguage<CR>', { remap = true })
+vim.keymap.set('n', '<C-b>ow', '<cmd>BufferOrderByWindowNumber<CR>', { remap = true })
+vim.keymap.set('n', '<C-b>ob', '<cmd>BufferOrderByBufferNumber<CR>', { remap = true })
+vim.keymap.set('n', '<C-b><C-l>', '<cmd>BufferMoveNext<CR>', { remap = true })
+vim.keymap.set('n', '<C-b><C-h>', '<cmd>BufferMovePrevious<CR>', { remap = true })
+vim.keymap.set('n', '<Tab>', '<cmd>BufferNext<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<S-Tab>', '<cmd>BufferPrevious<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-1>', '<Cmd>BufferGoto 1<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-2>', '<Cmd>BufferGoto 2<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-3>', '<Cmd>BufferGoto 3<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-4>', '<Cmd>BufferGoto 4<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-5>', '<Cmd>BufferGoto 5<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-6>', '<Cmd>BufferGoto 6<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-7>', '<Cmd>BufferGoto 7<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-8>', '<Cmd>BufferGoto 8<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-9>', '<Cmd>BufferGoto 9<CR>', { remap = true, silent = true })
+vim.keymap.set('n', '<A-0>', '<Cmd>BufferLast<CR>', { remap = true, silent = true })
+
+
+
+-- %% simple rg implementation
+require("brook").setup({
+  -- dependencies = {
+  --   -- Recommended for context preview and result filtering.
+  --   -- See: https://github.com/kevinhwang91/nvim-bqf
+  --   { 'kevinhwang91/nvim-bqf', optional = true },
+  -- },
+  cmd = {
+    'Rg',
+    'RgStop',
+    'RgRepeat',
+  },
+  keys = {
+    { '<leader>g', mode = 'n', desc = 'Search for current word with ripgrep' },
+    { '<leader>g', mode = 'x', desc = 'Search for visual selection with ripgrep' },
+    { '<leader>/', mode = 'n', desc = 'Open ripgrep prompt' },
+    { '<leader>G', mode = 'n', desc = 'Stop ripgrep search' },
+    { '<leader>r', mode = 'n', desc = 'Repeat last ripgrep search' },
+  },
+
+  -- Defaults: only specify the fields you want to customise; if you are happy
+  -- with the defaults, you only need to set `opts = {}`
+  opts = {
+    -- Keymaps (set to false to disable)
+    keymap_cword  = '<leader>g',
+    keymap_visual = '<leader>g',
+    keymap_prompt = '<leader>/',
+    keymap_stop   = '<leader>G',
+    keymap_repeat = '<leader>r',
+
+    -- Result limits
+    max_results       = 1000, -- default 1,000; see note below
+    max_preview_chars = 200,  -- 100-500
+
+    -- Performance tuning
+    -- (larger batches and lower throttling increase speed but can cause UI stutter)
+    max_batch_size    = 100, -- results per quickfix update, 10-200
+    flush_throttle_ms = 10,  -- delay between updates (0 to disable)
+
+    -- Advanced performance tuning
+    -- (for ultra-large number of results, emitted by ripgrep at exceptionally high rate)
+    drain_phase_max_batch_size    = 500,  -- defaults to 5x max_batch_size
+    drain_phase_flush_throttle_ms = 5,    -- defaults to 1/2 of flush_throttle_ms
+
+    -- Quickfix window
+    qf_open        = true,
+    qf_auto_resize = true,
+    qf_win_height  = 10,
+
+    -- 'one-line-per-match' (default) or 'unique-lines'
+    output_format = 'one-line-per-match',
+
+    -- Populate search register for n/N navigation and :cfdo substitutions
+    set_search_register = true,
+
+    -- See "Quoting" below. 'literal' (default) treats single and double
+    -- quotes literally, the same way. Set 'posix' to reproduce real shell
+    -- escaping rules instead, so a command round-trips exactly with your shell.
+    quoting_mode = 'literal',
+  },
 })
 
 -- %% aerial

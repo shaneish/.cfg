@@ -7,9 +7,11 @@
 ------------------
 hl.monitor({
     output   = "eDP-1",
-    mode     = "2560x1600@60",
+    mode = "1920x1200@60",
+    scale = 1,
+    -- mode     = "2560x1600@60",
+    -- scale    = 1.25,
     position = "auto",
-    scale    = 1.25,
 })
 
 ---------------------
@@ -20,7 +22,7 @@ local alt     = "ALT"
 local term    = "wezterm"
 local browser = "brave"
 local menu    = "wofi --show=drun"
-local files   = "dolphin"
+local files   = "nautilus" -- or "dolphin" or "pcmanfm"
 
 -------------------
 ---- AUTOSTART ----
@@ -114,7 +116,8 @@ hl.config({
 ---------------
 hl.config({
     input = {
-        kb_layout    = "us",
+        kb_layout    = "us,gr",
+        kb_options = "grp:caps_toggle",
         follow_mouse = 1,
         sensitivity  = 0,
 
@@ -129,9 +132,9 @@ hl.config({
 ---------------------
 
 -- launch
-hl.bind(mod .. " + t",         hl.dsp.exec_cmd(term .. " start"))
+hl.bind(mod .. " + t",         hl.dsp.exec_cmd(term .. " start --always-new-process"))
 hl.bind(mod .. " + b",         hl.dsp.exec_cmd(browser .. " --new-window"))
-hl.bind(mod .. " + m",         hl.dsp.exec_cmd(files .. " --new-window"))
+hl.bind(mod .. " + m",         hl.dsp.exec_cmd(files)) -- maybe add ` .. " --new-window"))` for nautilus or dolphin
 hl.bind(mod .. " + d",         hl.dsp.exec_cmd(menu))
 hl.bind(mod .. " + SHIFT + p", hl.dsp.exec_cmd("~/.config/scripts/aesthetic_switcher"))
 hl.bind(mod .. " + p",         hl.dsp.exec_cmd("killall -SIGUSR1 waybar"))
@@ -243,7 +246,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 -- screenshots
 hl.bind(alt .. " + SHIFT + 4", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
-hl.bind(alt .. " + SHIFT + 3", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tee ~/Pictures/screenshot.png'))
+hl.bind(alt .. " + SHIFT + 3", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tee ~/Pictures/screenshot__$(date +"%Y-%m-%d_%H-%M-%S").png'))
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -266,7 +269,7 @@ hl.window_rule({ match = { class = "^org\\.pulseaudio\\.pavucontrol$" }, float =
 -- })
 
 hl.window_rule({
-    match  = { class = "^org\\.kde\\.dolphin$" },
+    match  = { class = "^org\\.kde\\.dolphin$|^org\\.gnome\\.Nautilus$|pcmanfm" },
     float  = true,
     size   = "monitor_w*0.58 monitor_h*0.58",
     center = true,

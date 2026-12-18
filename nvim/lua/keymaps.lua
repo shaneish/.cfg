@@ -11,17 +11,6 @@ map('i', '<C-h><C-k>', '<Plug>(copilot-previous)')
 map('i', '<C-h><C-e>', '<Plug>(copilot-dismiss)')
 map('i', '<C-h><C-/>', '<Plug>(copilot-suggest)')
 
--- Buffers -barbar
-map('n', '<leader><leader>b', '<cmd>BufferPick<CR>', { remap = true })
-map('n', '<leader><leader>g', '<cmd>BufferPick<CR>', { remap = true })
-map('n', '<leader>bp', '<cmd>BufferPin<CR>', { remap = true })
-map('n', '<leader>br', '<cmd>BufferRestore<CR>', { remap = true })
-map('n', '<leader>bo', '<cmd>BufferOrderByDirectory<CR>', { remap = true })
-map('n', '<C-]>', '<cmd>BufferMoveNext<CR>', { remap = true })
-map('n', '<C-[>', '<cmd>BufferMovePrevious<CR>', { remap = true })
-map('n', '<Tab>', '<cmd>BufferNext<CR>', { remap = true, silent = true })
-map('n', '<S-Tab>', '<cmd>BufferPrevious<CR>', { remap = true, silent = true })
-
 -- Plugin mappings
 map('n', '<leader>tf', '<cmd>Telescope find_files<cr>')
 map('n', '<leader>tg', '<cmd>Telescope live_grep<cr>')
@@ -58,7 +47,7 @@ map('n', 'csv', '<cmd>CSVViewToggle<CR>')
 -- code blocks
 map('n', '<C-t><C-t>', function()
     codeblocks.cycle_suffix()
-    print("Cell delimiter: " .. vim.g.code_block_current)
+    print("Cell delimiter: " .. vim.b.code_block_current)
 end)
 map('n', '<C-t><C-n>', codeblocks.update_suffix)
 map('n', '<C-t><C-b>', function() return "0C" .. codeblocks.code_block() .. '<Esc>' end, { expr = true })
