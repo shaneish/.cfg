@@ -1,3 +1,4 @@
 ruff
 dunk
+nbpreview
 git+https://github.com/shaneish/fnkpy.git

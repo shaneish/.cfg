@@ -1,13 +1,1 @@
-#!/bin/sh
-
-SCREENSHOTS=$(printf '%s,' $HOME/Pictures/screenshot*.png)
-SCREENSHOTS="${SCREENSHOTS%,}"
-
-landrun --best-effort \
-  --rox /usr,/bin,/lib,/lib64,/etc,"$HOME/.local/bin","$HOME/.local/share/claude","$HOME/.cargo/bin" \
-  --ro /etc/resolv.conf,/etc/ssl,/etc/ca-certificates,"$HOME/.gitconfig","$HOME/.cargo",$SCREENSHOTS \
-  --rw "$PWD","$HOME/.claude","$HOME/.claude.json","$HOME/.local/","$HOME/.config/.cfg" \
-  --rwx /tmp \
-  --connect-tcp 443 \
-  --env PATH,HOME,TERM,ANTHROPIC_API_KEY \
-  claude
+../agents/claude/safe-claude

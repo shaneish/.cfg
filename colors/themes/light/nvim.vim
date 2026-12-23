@@ -96,5 +96,8 @@ hi! DiagnosticUnderlineError    guisp=#ff0000 guibg=NONE    gui=underdouble
 hi! QuickFixLine                guifg=#b0ffb0 guibg=NONE    gui=bold
 hi! TabLineSel                  guifg=#b0ffb0 guibg=NONE    gui=bold
 hi! TabLineFill                 guifg=#b0ffb0 guibg=NONE    gui=bold
+hi! TabLine                     guifg=#484848 guibg=#ededed gui=NONE
+hi! BufferInactiveMod           guifg=#a30000 guibg=#ededed gui=NONE
+hi! BufferVisibleMod            guifg=#a30000 guibg=#ededed gui=NONE
 hi! BufferCurrent               guifg=#000000 guibg=NONE    gui=bold
 hi! SignColumn                  guifg=NONE    guibg=NONE    gui=NONE

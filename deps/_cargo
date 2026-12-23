@@ -18,6 +18,7 @@ crates=( # in format "<cli command>:<crate>" or simply "<crate>" if the crate na
     "rust-parallel"
     "fselect"
     "xh"
+    "yj"
     "coreutils"
     "bhop"
     "xsv"

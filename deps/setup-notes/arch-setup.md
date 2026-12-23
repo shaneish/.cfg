@@ -73,64 +73,13 @@ sudo pacman -S --noconfirm ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-nerd-f
 sudo pacman -S visidata # used for viewing and editing csv / xlsx spreadsheets via terminal
 # yay -S swayfx
 yay -S --noconfirm hyprshot # used for taking screenshots
-yay -S --noconfirm walker-bin elephant elephant-desktopapplications elephant-files elephant-menus elephant-clipboard elephant-calc elephant-runner # used for spotlight-esque search
 yay -S --noconfirm vex-tui-bin # used for viewing and editing csv / xlsx spreadsheets via terminal
 yay -S --noconfirm tablecruncher # same as above but with a UI instead of terminal
+yay -S --noconfirm stashd # clipboard manager
 ```
 
 ### pipx-apps
-```bash
-export PYTHON_VENV_DIR="$HOME/.local/venvs"
-mkdir -p "$PYTHON_VENV_DIR" 2> /dev/null
-
-# install uv (easiest package-manager-independent way to install multiple python versions)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# setup latest pypy
-latest_python="$(uv python list | rg "^pypy" | head -n 1 | awk '{print $1}')"
-uv python install "$latest_python"
-temp_v="${latest_python#*-}"
-end_v="${temp_v#*.*.}"
-v="${temp_v%."$end_v"}"
-py_v="pypy-$v"
-venv_dir="$PYTHON_VENV_DIR/$py_v"
-uv venv "$venv_dir" --python "$latest_python"
-source "$venv_dir/bin/activate"
-python -m ensurepip --upgrade
-
-# setup latest freethreaded cpython
-latest_python="$(uv python list | rg "^cpython" | rg "\+freethreaded" |  head -n 1 | awk '{print $1}')"
-uv python install "$latest_python"
-temp_v="${latest_python#*-}"
-end_v="${temp_v#*.*.}"
-v="${temp_v%."$end_v"}"
-py_v="ft-$v"
-venv_dir="$PYTHON_VENV_DIR/$py_v"
-uv venv "$venv_dir" --python "$latest_python"
-source "$venv_dir/bin/activate"
-python -m ensurepip --upgrade
-
-# setup latest cpython
-latest_python="$(uv python list | rg "^cpython" | head -n 1 | awk '{print $1}')"
-uv python install "$latest_python"
-temp_v="${latest_python#*-}"
-end_v="${temp_v#*.*.}"
-py_v="${temp_v%."$end_v"}"
-venv_dir="$PYTHON_VENV_DIR/$py_v"
-uv venv "$venv_dir" --python "$latest_python"
-source "$venv_dir/bin/activate"
-python -m ensurepip --upgrade
-
-# setup used python tools / deps
-python -m pip install pipx
-pipx install ruff
-pipx install dunk
-pipx install jupytext
-pipx install poetry
-pipx install nbpreview
-pipx install git+https://github.com/shaneish/fnkpy.git
-pipx install csv2md
-```
+see ~/.config/.cfg/python-venvs/_setup_via_uv
 
 ### git
 ```bash
@@ -220,6 +169,8 @@ h = left
 l = right
 j = down
 k = up
+v = C-v
+c = C-c
 EOL
 
 systemctl enable keyd && systemctl start keyd
@@ -241,4 +192,20 @@ sudo npm i -g pyright
 ### magic/modular/mojo/whatever they're calling themselves now lmao
 ```bash
 curl -ssL https://magic.modular.com/de88df84-ddf8-4305-bd78-3195ebbc1314 | bash
+```
+
+### captures (dictation + screenshots)
+Full notes: ~/.config/.cfg/deps/services/captures__hyprland.md
+```bash
+sudo pacman -S --needed hyprpm base-devel cmake git cpio nlohmann-json openssl icu curl lua glib2 \
+    qt6-base qt6-svg qt6-wayland layer-shell-qt pipewire libpipewire pipewire-pulse wireplumber \
+    fftw libpulse ffmpeg wl-clipboard gpu-screen-recorder
+
+hyprpm update
+hyprpm add https://github.com/gfhdhytghd/HyprCapture
+hyprpm enable hyprcapture
+hyprpm reload
+
+yay -S hyprwhspr
+hyprwhspr setup # NVIDIA backend, systemd service, no auto keybinding / waybar changes
 ```

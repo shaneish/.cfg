@@ -27,6 +27,7 @@ TO__HOME__DOT_CONFIG = [
     "wofi",
     "rofi",
     "hypr",
+    "hyprwhspr",
     "opencode",
     "nushell",
     "kitty",

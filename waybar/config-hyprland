@@ -8,8 +8,32 @@
     "margin-bottom": 2,
     "margin-top": 2,
     // "width": 1366, // Waybar width
-    "modules-left": ["hyprland/workspaces", "hyprland/submap", "custom/media"],
-    "modules-right": ["network", "pulseaudio", "battery", "clock"],
+    "modules-left": ["hyprland/workspaces", "hyprland/submap"],
+    "modules-right": ["custom/hyprwhspr", "network", "pulseaudio", "battery", "clock"],
+    "custom/hyprwhspr": {
+        "format": "{}",
+        "exec": "/usr/lib/hyprwhspr/config/hyprland/hyprwhspr-tray.sh status",
+        "interval": 1,
+        "return-type": "json",
+        "exec-on-event": true,
+        "on-click": "hyprwhspr record toggle",
+        "on-click-right": "/usr/lib/hyprwhspr/config/hyprland/hyprwhspr-tray.sh restart",
+        "tooltip": true
+    },
+    "hyprland/workspaces": {
+        "sort-by": "name",
+        "format": "{icon}",
+        "format-icons": {
+            "~3": "3",
+            "~4": "4",
+            "~5": "5",
+            "~6": "6",
+            "~7": "7",
+            "~8": "8",
+            "~9": "9",
+            "~~0": "0"
+        }
+    },
     "tray": {
         // "icon-size": 21,
         "spacing": 10
@@ -41,7 +65,7 @@
         "format-ethernet": "{ipaddr}/{cidr} ",
         "format-disconnected": "⚠",
         "tooltip-format-wifi": "{essid}",
-        "on-click": "$HOME/.config/waybar/wifi_menu.sh"
+        "on-click": "/usr/bin/python3 $HOME/.config/waybar/networkmanager_dmenu --config $HOME/.config/waybar/networkmanager-dmenu.ini"
     },
     "pulseaudio": {
         //"scroll-step": 1,

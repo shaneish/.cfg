@@ -7,7 +7,7 @@
     "position": "top",
     "margin-bottom": 0,
     "margin-top": 6,
-    "modules-left": ["sway/workspaces", "sway/mode", "custom/media"],
+    "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-right": ["network", "pulseaudio", "battery", "clock"],
     "sway/workspaces": {
         "disable-scroll": true,
@@ -45,7 +45,8 @@
         // "interface": "wlp2s0", // (Optional) To force the use of this interface
         "format-wifi": "{signalStrength}% ",
         "format-ethernet": "{ipaddr}/{cidr} ",
-        "format-disconnected": "⚠"
+        "format-disconnected": "⚠",
+        "on-click": "/usr/bin/python3 $HOME/.config/waybar/networkmanager_dmenu --config $HOME/.config/waybar/networkmanager-dmenu.ini"
     },
     "pulseaudio": {
         //"scroll-step": 1,

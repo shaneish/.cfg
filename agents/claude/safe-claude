@@ -1,0 +1,41 @@
+#!/bin/sh
+
+# Pull out the --extra-* flags; everything else stays in "$@" for claude.
+extra_rox= extra_ro= extra_rw= extra_env=
+remaining=$#
+while [ "$remaining" -gt 0 ]; do
+  case $1 in
+    --extra-rox|--extra-ro|--extra-rw|--extra-env)
+      if [ "$remaining" -lt 2 ]; then
+        echo "safe-claude: $1 requires a value" >&2
+        exit 2
+      fi
+      case $1 in
+        --extra-rox) extra_rox="$extra_rox,$2" ;;
+        --extra-ro) extra_ro="$extra_ro,$2" ;;
+        --extra-rw) extra_rw="$extra_rw,$2" ;;
+        --extra-env) extra_env="$extra_env,$2" ;;
+      esac
+      shift 2
+      remaining=$((remaining - 2))
+      ;;
+    --extra-rox=*) extra_rox="$extra_rox,${1#*=}"; shift; remaining=$((remaining - 1)) ;;
+    --extra-ro=*) extra_ro="$extra_ro,${1#*=}"; shift; remaining=$((remaining - 1)) ;;
+    --extra-rw=*) extra_rw="$extra_rw,${1#*=}"; shift; remaining=$((remaining - 1)) ;;
+    --extra-env=*) extra_env="$extra_env,${1#*=}"; shift; remaining=$((remaining - 1)) ;;
+    *)
+      # Rotate to the back of the list, preserving order and quoting.
+      set -- "$@" "$1"
+      shift
+      remaining=$((remaining - 1))
+      ;;
+  esac
+done
+
+landrun --best-effort \
+  --rox /usr,/bin,/lib,/lib64,/etc,"$HOME/.local/bin","$HOME/.local/share/claude","$HOME/.cargo/bin""$extra_rox" \
+  --ro /etc/resolv.conf,/etc/ssl,/etc/ca-certificates,"$HOME/.gitconfig","$HOME/.cargo","$HOME/Captures""$extra_ro" \
+  --rw "$PWD","$HOME/.claude","$HOME/.claude.json","$HOME/.config/.cfg",/tmp,/dev/null"$extra_rw" \
+  --connect-tcp 443 \
+  --env PATH,HOME,TERM,ANTHROPIC_API_KEY"$extra_env" \
+  -- claude "$@"

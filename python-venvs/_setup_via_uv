@@ -1,0 +1,55 @@
+#!/bin/bash
+
+SRC_DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+export PYTHON_VENV_DIR="$HOME/.local/venvs"
+mkdir -p "$PYTHON_VENV_DIR" 2> /dev/null
+
+# install uv (easiest package-manager-independent way to install multiple python versions)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# setup latest pypy
+latest_python="$(uv python list | rg "^pypy" | head -n 1 | awk '{print $1}')"
+uv python install "$latest_python"
+temp_v="${latest_python#*-}"
+end_v="${temp_v#*.*.}"
+v="${temp_v%."$end_v"}"
+py_v="pypy-$v"
+venv_dir="$PYTHON_VENV_DIR/$py_v"
+uv venv "$venv_dir" --python "$latest_python"
+source "$venv_dir/bin/activate"
+python -m ensurepip --upgrade
+python -m pip install -r "$SRC_DIR/default.txt"
+
+# setup latest freethreaded cpython
+latest_python="$(uv python list | rg "^cpython" | rg "\+freethreaded" |  head -n 1 | awk '{print $1}')"
+uv python install "$latest_python"
+temp_v="${latest_python#*-}"
+end_v="${temp_v#*.*.}"
+v="${temp_v%."$end_v"}"
+py_v="ft-$v"
+venv_dir="$PYTHON_VENV_DIR/$py_v"
+uv venv "$venv_dir" --python "$latest_python"
+source "$venv_dir/bin/activate"
+python -m ensurepip --upgrade
+python -m pip install -r "$SRC_DIR/default.txt"
+
+# setup latest cpython
+latest_python="$(uv python list | rg "^cpython" | head -n 1 | awk '{print $1}')"
+uv python install "$latest_python"
+temp_v="${latest_python#*-}"
+end_v="${temp_v#*.*.}"
+py_v="${temp_v%."$end_v"}"
+venv_dir="$PYTHON_VENV_DIR/$py_v"
+uv venv "$venv_dir" --python "$latest_python"
+source "$venv_dir/bin/activate"
+python -m ensurepip --upgrade
+python -m pip install -r "$SRC_DIR/default.txt"
+python -m pip install pipx
+
+# install always-used pipx dependencies
+pipx install ruff # used for formatting
+pipx install dunk # used by fish alias for displaying git diffs
+pipx install nbpreview # used for previewing notebooks
+pipx install jupytext # used to convert between .ipynb and .py
+pipx install csv2md # used to convert between csv and md
+pipx install git+https://github.com/shaneish/fnkpy.git # used by me lol

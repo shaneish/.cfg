@@ -19,10 +19,10 @@ map('n', '<leader>tt', '<cmd>Telescope current_buffer_fuzzy_find<cr>')
 map('n', '<leader>gm', '<cmd>MergetoolToggle<CR>')
 
 -- tree climber
-local horizontal_types = { "identifier", "string_content", "boolean_operator", "comparison_operator", "aliased_import", "none", "list", "dictionary", "tuple", "set" }
+local horizontal_types = { "identifier", "string_content", "boolean_operator", "comparison_operator", "aliased_import", "none", "list", "dictionary", "tuple", "set", "false", "true", "assignment", "interpolation" }
 local tc_valid_types = {
     lua = { 'if_statement', 'for_statement', 'while_statement', 'function_declaration', 'variable_declaration' },
-    python = { 'if_statement', 'for_statement', 'while_statement', 'function_definition', 'class_definition', 'expression_statement', 'import_from_statement', 'import_statement', 'assignment_statement', 'try_statement', 'with_statement', 'raise_statement', 'return_statement', 'except_clause', 'assert_statement', 'except_clause', 'else_clause', 'pair' },
+    python = { 'if_statement', 'for_statement', 'while_statement', 'function_definition', 'function_declaration', 'class_definition', 'expression_statement', "future_import_statement", 'import_from_statement', 'import_statement', 'assignment_statement', 'try_statement', 'with_statement', 'raise_statement', 'return_statement', 'except_clause', 'assert_statement', 'except_clause', 'else_clause', 'pair' },
 }
 local function tc_opts_for_filetype(ft)
     local opts = {

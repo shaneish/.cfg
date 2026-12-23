@@ -24,6 +24,14 @@ local browser = "brave"
 local menu    = "wofi --show=drun"
 local files   = "nautilus" -- or "dolphin" or "pcmanfm"
 
+---------------------
+---- DIRECTORIES ----
+---------------------
+local captures = "~/Captures/"
+local screenshots = captures .. "Images/"
+local screencaps = captures .. "Video/"
+local audiocaps = captures .. "Audio/"
+
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -54,7 +62,31 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wezterm start", { workspace = "name:s.term silent" })
     hl.exec_cmd("brave",         { workspace = "name:2.web silent" })
     hl.exec_cmd("/usr/bin/goofcord", { workspace = "name:1.msg silent" })
+
+    -- plugins (HyprCapture); the second reload applies plugin settings once loaded
+    hl.exec_cmd("hyprpm reload -n && hyprctl reload")
+
+    -- dictation: give the user service this session's environment, then (re)start it
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE && systemctl --user restart hyprwhspr")
 end)
+
+-----------------
+---- PLUGINS ----
+-----------------
+-- guarded so the config still parses before the plugin is loaded
+if hl.plugin and hl.plugin.hyprcapture then
+    hl.config({
+        plugin = {
+            hyprcapture = {
+                save_dir        = screenshots,
+                record_save_dir = screencaps,
+                -- same naming as the grim bind
+                filename_template        = "%Y-%m-%d_%H-%M-%S.png",
+                record_filename_template = "%Y-%m-%d_%H-%M-%S.mp4",
+            },
+        },
+    })
+end
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -167,7 +199,7 @@ hl.bind(mod .. " + 1", hl.dsp.focus({ workspace = "name:1.msg" }))
 hl.bind(mod .. " + 2", hl.dsp.focus({ workspace = "name:2.web" }))
 for i = 3, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+    hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = "name:" .. i .. "." }))
 end
 
 hl.bind(mod .. " + SHIFT + s", hl.dsp.window.move({ workspace = "name:s.term" }))
@@ -175,15 +207,27 @@ hl.bind(mod .. " + SHIFT + 1", hl.dsp.window.move({ workspace = "name:1.msg" }))
 hl.bind(mod .. " + SHIFT + 2", hl.dsp.window.move({ workspace = "name:2.web" }))
 for i = 3, 10 do
     local key = i % 10
-    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = "name:" .. i .. "." }))
 end
 
 -- layout
-hl.bind(mod .. " + w",         hl.dsp.group.toggle())
 hl.bind(mod .. " + SHIFT + v", hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + f",         hl.dsp.window.fullscreen())
 -- fake fullscreen: app thinks it is fullscreen, Hyprland keeps it tiled
 hl.bind(mod .. " + SHIFT + f", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+
+-- tab groups
+---- basic group management ----
+hl.bind(mod .. " + g",         hl.dsp.group.toggle()) -- make window a tab group
+hl.bind(mod .. " + SHIFT + g", hl.dsp.window.move({ out_of_group = true })) -- removes current tab from tab group
+---- Cycle tabs inside the active group ----
+hl.bind(mod .. " + Tab",         hl.dsp.group.next())
+hl.bind(mod .. " + SHIFT + Tab", hl.dsp.group.prev())
+---- move windows into tab group ----
+hl.bind(mod .. " + SHIFT + CTRL + h",  hl.dsp.window.move({ into_group = "l" }))
+hl.bind(mod .. " + SHIFT + CTRL + l", hl.dsp.window.move({ into_group = "r" }))
+hl.bind(mod .. " + SHIFT + CTRL + k",    hl.dsp.window.move({ into_group = "u" }))
+hl.bind(mod .. " + SHIFT + CTRL + j",  hl.dsp.window.move({ into_group = "d" }))
 
 -- toggle floating; when a window becomes floating, make it 50% x 50% of the screen, centered
 hl.bind(mod .. " + space", function()
@@ -209,6 +253,10 @@ hl.bind(mod .. " + SHIFT + period", hl.dsp.window.resize({ x = 30,  y = 0,   rel
 -- scratchpad
 hl.bind(mod .. " + SHIFT + minus", hl.dsp.window.move({ workspace = "special:scratchpad" }))
 hl.bind(mod .. " + minus",         hl.dsp.workspace.toggle_special("scratchpad"))
+
+-- scratchd
+hl.bind(mod .. " + V", hl.dsp.exec_cmd("stashd popup"))
+hl.bind(mod .. " + CONTROL + V", hl.dsp.exec_cmd("stashd toggle"))
 
 -- drag floating windows: mod + LMB move, mod + RMB resize
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
@@ -246,19 +294,41 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 -- screenshots
 hl.bind(alt .. " + SHIFT + 4", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
-hl.bind(alt .. " + SHIFT + 3", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tee ~/Pictures/screenshot__$(date +"%Y-%m-%d_%H-%M-%S").png'))
+hl.bind(alt .. " + SHIFT + 3", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tee ' .. screenshots .. '$(date +"%Y-%m-%d_%H-%M-%S").png'))
+
+-- HyprCapture (does nothing if the plugin is not loaded)
+local function capture(action, ...)
+    local args = { ... }
+    return function()
+        local hyprcapture = hl.plugin and hl.plugin.hyprcapture
+        if hyprcapture then
+            hyprcapture[action](table.unpack(args))
+        end
+    end
+end
+hl.bind("Print",         capture("open_editor"))        -- select a target, then annotate
+hl.bind("SHIFT + Print", capture("open", "fullscreen")) -- capture the full screen
+hl.bind(alt .. " + Print", capture("record_toggle"))    -- start / stop recording
+
+-- dictation (hyprwhspr): press to start, press again to stop
+hl.bind(mod .. " + " .. alt .. " + d", hl.dsp.exec_cmd("hyprwhspr record toggle"), { description = "Speech-to-text" })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
+
+-- hidden names so waybar (sort-by name) lists number workspaces after the named
+-- ones, with 0 last; waybar's format-icons shows them as plain digits
+for i = 3, 10 do
+    local name = i == 10 and "~~0" or "~" .. i
+    hl.workspace_rule({ workspace = tostring(i), default_name = name })
+end
 
 -- inhibit idle when any window is fullscreen
 hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
 
 -- browsers: fake fullscreen by default (app thinks fullscreen, stays tiled)
 hl.window_rule({ match = { class = "^brave(-browser)?$" }, fullscreen_state = "0 1" })
-
-hl.window_rule({ match = { class = "^org\\.pulseaudio\\.pavucontrol$" }, float = true })
 
 -- brave + dolphin: floating, 58% of the screen, centered
 -- hl.window_rule({
@@ -269,7 +339,7 @@ hl.window_rule({ match = { class = "^org\\.pulseaudio\\.pavucontrol$" }, float =
 -- })
 
 hl.window_rule({
-    match  = { class = "^org\\.kde\\.dolphin$|^org\\.gnome\\.Nautilus$|pcmanfm" },
+    match  = { class = "^org\\.kde\\.dolphin$|^org\\.gnome\\.Nautilus$|pcmanfm|stashd|^org\\.pulseaudio\\.pavucontrol$" },
     float  = true,
     size   = "monitor_w*0.58 monitor_h*0.58",
     center = true,
